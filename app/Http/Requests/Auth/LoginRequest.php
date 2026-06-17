@@ -25,14 +25,22 @@ class LoginRequest extends FormRequest
      *
      * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
      */
-    public function rules(): array
-    {
-        return [
-            'email' => ['required', 'string', 'email'],
-            'password' => ['required', 'string'],
-            'recaptcha_token' => ['required', new RecaptchaV3('login', config('services.recaptcha.v3.threshold'))],
+   public function rules(): array
+{
+    $rules = [
+        'email' => ['required', 'string', 'email'],
+        'password' => ['required', 'string'],
+    ];
+
+    if (app()->environment('production')) {
+        $rules['recaptcha_token'] = [
+            'required',
+            new RecaptchaV3('login', config('services.recaptcha.v3.threshold'))
         ];
     }
+
+    return $rules;
+}
 
     /**
      * Attempt to authenticate the request's credentials.
